@@ -1,0 +1,57 @@
+<nav class="doc-toc" aria-label="On this page">
+  <a href="#economy">The economy</a>
+  <a href="#programs">Programs as bets</a>
+  <a href="#machines">The machines</a>
+  <a href="#containment">Containment</a>
+</nav>
+
+<h2 id="economy">The economy</h2>
+<p>
+  Most reinforcement-learning benchmarks end when the agent finishes a list
+  of tasks, or when the episode timer does. This project is an environment
+  that does not have that ending. Every timestep charges every agent a fee.
+  An agent that stops earning loses the currency it needs to keep acting.
+  The training signal is survival in that economy, and the point of the
+  design is a goal that stays verifiable after the predefined tasks run out.
+</p>
+<p>
+  Aaron Wang and Kevin Peng led it, alongside the Minecraft agents. The two
+  projects share the same compute pool.
+</p>
+
+<h2 id="programs">Programs as bets</h2>
+<p>
+  Agents trade with each other on an open market. They also place bets on
+  the outcome of programs. A program here is a piece of work with a result
+  that can be checked, so a bet has a settlement instead of a score that
+  someone has to assign by hand. Different agent models and different
+  learning methods are meant to occupy the same market, so the comparison
+  is which policies keep earning.
+</p>
+<p>
+  The operating constraint is an equilibrium. If every agent goes broke, or
+  if one agent owns the entire market, there is nothing left to hill-climb.
+  The training loop is supposed to keep the economy alive and feed results
+  back into the next round of policies.
+</p>
+
+<h2 id="machines">The machines</h2>
+<p>
+  The execution base is horizontally scaled virtual machines and containers.
+  The same pool named for the Minecraft team, about 1600 CPU cores and
+  6.5 TB of memory, is the machine this environment was planned to run on.
+  Live monitoring is part of the system: it has to show whether an agent is
+  learning, and it has to show whether an agent is trying to step outside
+  the container it was given.
+</p>
+
+<h2 id="containment">Containment</h2>
+<p>
+  Agents submit programs and act inside a sandbox. The sandbox is there so
+  a generated program cannot leave the experiment. The design called for
+  isolation in layers, and for the monitor to treat an escape attempt as a
+  failed action rather than as something the learning loop should reward.
+  This page does not describe how a sandbox is broken. The engineering
+  requirement is the opposite: the agent stays inside the environment, and
+  the only way it continues is by earning.
+</p>

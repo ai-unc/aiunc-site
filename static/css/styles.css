@@ -33,7 +33,9 @@ a:hover{
   top:0;
   width:100%;
   z-index:100;
-  background:transparent;
+  background:rgba(0,12,31,0.94);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  backdrop-filter:blur(10px);
 }
 
 .nav-inner{
@@ -260,6 +262,12 @@ a:hover{
 
 .text-blue{
   color:var(--blue);
+}
+
+.split-text a.text-blue,
+.split-text a.text-blue:visited{
+  color:var(--blue);
+  border-bottom:1px solid rgba(123,175,212,0.45);
 }
 
 /* ---------------- SUBTLE FADE IN ---------------- */
@@ -490,7 +498,7 @@ a:hover{
 /* ---------------- PROJECTS PAGE ---------------- */
 
 .projects-hero{
-  padding:100px 24px 75px;
+  padding:120px 24px 16px;
   text-align:center;
 }
 
@@ -529,8 +537,7 @@ a:hover{
   content:"";
   display:block;
   width:100%;
-  height:60px;
-  background:linear-gradient(to bottom, rgba(0,12,31,0), rgba(0,12,31,1));
+  height:28px;
 }
 
 .section-kicker{
@@ -619,8 +626,8 @@ a:hover{
 .roster-header,
 .archive-header{
   max-width:720px;
-  margin:0 auto 20px;
-  padding:20px 24px 10px;
+  margin:0 auto 8px;
+  padding:8px 24px 0;
   text-align:center;
 }
 
@@ -796,12 +803,8 @@ a:hover{
   border-top:1px solid rgba(255,255,255,0.06);
 }
 
-.projects-archive .project-card{
-  opacity:.88;
-}
-
 .projects-archive .archive-header{
-  margin-bottom:48px;
+  margin-bottom:36px;
 }
 
 @media (max-width:800px){
@@ -845,88 +848,68 @@ a:hover{
 }
 
 /* ---------------- PROGRAMS PAGE ---------------- */
-.programs-wrapper{
-  padding:140px 40px 120px;
-  max-width:1300px;
+
+.programs-page{
+  max-width:720px;
   margin:0 auto;
+  padding:132px 24px 120px;
 }
 
-.program-block{
-  margin-bottom:120px;
+.programs-page h1{
+  font-size:64px;
+  font-weight:500;
+  text-align:center;
+  margin:0 0 64px;
 }
 
-.program-header h2{
-  font-size:2.8rem;
-  margin-bottom:12px;
+.program{
+  margin:0 0 64px;
+  padding-top:28px;
+  border-top:1px solid rgba(255,255,255,0.08);
 }
 
-.program-tagline{
-  color:#bfc7d5;
-  max-width:700px;
-  margin-bottom:50px;
+.program h2{
+  font-size:32px;
+  font-weight:500;
+  margin:0 0 16px;
 }
 
-.program-cards{
-  display:grid;
-  grid-template-columns:repeat(2, 1fr);
-  gap:28px;
+.program p,
+.program li{
+  font-size:16px;
+  line-height:1.7;
 }
 
-.program-card{
-  background:rgba(255,255,255,0.03);
-  border:1px solid rgba(255,255,255,0.06);
-  padding:28px;
-  border-radius:18px;
-  transition:all 0.4s ease;
-  backdrop-filter:blur(4px);
-  transform:translateY(0);
+.program p{
+  margin:0 0 16px;
 }
 
-.program-card:hover{
-  transform:translateY(-8px);
-  background:rgba(255,255,255,0.05);
-  border-color:rgba(255,255,255,0.15);
-  box-shadow:0 20px 40px rgba(0,0,0,0.35);
+.program ul{
+  margin:0 0 16px;
+  padding-left:1.2em;
 }
 
-.program-card h3{
-  margin-bottom:14px;
-  font-size:1.2rem;
-  color:#e4e9f2;
+.program li{
+  margin:0 0 8px;
 }
 
-.program-card p{
-  color:#cfd8e6;
-  line-height:1.65;
-  font-size:0.95rem;
+.program a{
+  color:var(--blue);
+  border-bottom:1px solid rgba(123,175,212,0.45);
 }
 
-.cta-text{
-  margin-top:18px;
-  font-weight:600;
-  opacity:0.9;
+.program a:visited{
+  color:var(--blue);
 }
 
-.accent-yellow{
-  color:#ffd84d;
+.program-links{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 22px;
 }
 
-.accent-purple{
-  color:#6d4cff;
-}
-
-.competition .program-card:hover{
-  border-color:#ffd84d55;
-}
-
-.literature .program-card:hover{
-  border-color:#6d4cff55;
-}
-
-@media(max-width:900px){
-  .program-cards{
-    grid-template-columns:1fr;
-  }
+.program-links a{
+  font-size:15px;
 }
 
 /* ---------------- JOIN PAGE ---------------- */
@@ -1051,9 +1034,298 @@ a:hover{
   opacity:.6;
 }
 
+/* ---------------- FALL 2026 INDEX ---------------- */
+
+.term-section{
+  scroll-margin-top:96px;
+}
+
+.fall-grid{
+  max-width:1100px;
+  margin:8px auto 96px;
+  padding:0 24px;
+  display:grid;
+  grid-template-columns:repeat(2, 1fr);
+  gap:24px;
+}
+
+.fall-card{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  text-align:left;
+  min-height:100%;
+  padding:32px 32px 28px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:22px;
+  color:var(--offwhite);
+  text-decoration:none;
+  transition:transform .4s ease, border-color .4s ease, box-shadow .4s ease;
+}
+
+.fall-card:visited{
+  color:var(--offwhite);
+}
+
+.fall-card:hover,
+.fall-card:focus-visible{
+  transform:translateY(-4px);
+  border-color:rgba(123,175,212,.75);
+  background:rgba(255,255,255,.07);
+}
+
+.fall-card:focus-visible{
+  outline:2px solid var(--blue);
+  outline-offset:3px;
+}
+
+.fall-card h3{
+  font-size:22px;
+  font-weight:500;
+  line-height:1.3;
+  margin:0 0 8px;
+  padding-right:22px;
+}
+
+.fall-card h3::after{
+  content:"→";
+  position:absolute;
+  top:30px;
+  right:26px;
+  color:var(--blue);
+  font-size:18px;
+  line-height:1;
+  transition:transform .2s ease;
+}
+
+.fall-card:hover h3::after,
+.fall-card:focus-visible h3::after{
+  transform:translateX(5px);
+}
+
+.fall-card .fall-who{
+  font-size:14px;
+  opacity:.65;
+  margin:0 0 12px;
+}
+
+.fall-card p{
+  font-size:15px;
+  line-height:1.6;
+  margin:0;
+  opacity:.9;
+}
+
+.fall-card code{
+  font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size:0.92em;
+}
+
+@media (max-width:800px){
+  .fall-grid{
+    grid-template-columns:1fr;
+  }
+}
+
+/* ---------------- PROJECT NOTES ---------------- */
+
+body.doc .nav.overlay{
+  background:rgba(0,12,31,0.94);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  backdrop-filter:blur(10px);
+}
+
+.doc-page{
+  max-width:740px;
+  margin:0 auto;
+  padding:132px 24px 120px;
+}
+
+.doc-back{
+  margin:0 0 22px;
+  font-size:14px;
+}
+
+.doc-back a{
+  color:var(--blue);
+  border-bottom:1px solid rgba(123,175,212,0.45);
+}
+
+.doc-page h1{
+  font-size:46px;
+  font-weight:500;
+  line-height:1.15;
+  margin:0 0 18px;
+}
+
+.doc-lead{
+  font-size:20px;
+  line-height:1.55;
+  margin:0 0 22px;
+  opacity:.9;
+}
+
+.doc-meta{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:14px 22px;
+  margin-bottom:8px;
+}
+
+.doc-who{
+  margin:0;
+  font-size:15px;
+  opacity:.7;
+}
+
+.doc-repo{
+  display:inline-block;
+  padding:8px 14px;
+  border-radius:999px;
+  background:var(--blue);
+  color:var(--base);
+  font-size:14px;
+  font-weight:700;
+  text-decoration:none;
+}
+
+.doc-repo:visited{
+  color:var(--base);
+}
+
+.doc-repo:hover{
+  opacity:1;
+}
+
+.doc-page h2{
+  font-size:26px;
+  font-weight:500;
+  margin:52px 0 14px;
+  scroll-margin-top:96px;
+}
+
+.doc-page h3{
+  font-size:18px;
+  font-weight:500;
+  margin:28px 0 8px;
+  color:var(--blue);
+}
+
+.doc-page p,
+.doc-page li{
+  font-size:16px;
+  line-height:1.7;
+}
+
+.doc-page p{
+  margin:0 0 16px;
+}
+
+.doc-page ul,
+.doc-page ol{
+  margin:0 0 16px;
+  padding-left:1.2em;
+}
+
+.doc-page li{
+  margin:0 0 8px;
+}
+
+.doc-page a{
+  color:var(--blue);
+  border-bottom:1px solid rgba(123,175,212,0.4);
+}
+
+.doc-page a:visited{
+  color:var(--blue);
+}
+
+.doc-page a.doc-repo,
+.doc-page a.doc-repo:visited{
+  color:var(--base);
+  border-bottom:0;
+}
+
+.doc-page code{
+  font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size:0.9em;
+}
+
+.doc-page pre{
+  margin:0 0 18px;
+  padding:16px 18px;
+  overflow-x:auto;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:16px;
+}
+
+.doc-page pre code{
+  font-size:13px;
+  line-height:1.55;
+}
+
+.doc-toc{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 16px;
+  margin:28px 0 8px;
+  font-size:14px;
+}
+
 @media (max-width:700px){
+  .nav-inner{
+    flex-wrap:wrap;
+    row-gap:10px;
+    padding:12px 16px 14px;
+  }
+
+  .logo{
+    font-size:22px;
+  }
+
+  .nav-center{
+    order:3;
+    flex:1 0 100%;
+    justify-content:space-between;
+    gap:8px;
+  }
+
+  .nav-center a{
+    font-size:15px;
+  }
+
+  .join-btn{
+    padding:8px 14px;
+  }
+
+  .doc-page h1{
+    font-size:32px;
+  }
+
+  .doc-page{
+    padding-top:148px;
+  }
+
+  .projects-hero,
+  .programs-page{
+    padding-top:148px;
+  }
+
+  .programs-page h1{
+    font-size:48px;
+    margin-bottom:40px;
+  }
+
+  .program h2{
+    font-size:26px;
+  }
+
   .join-hero{
-    padding-top:120px;
+    padding-top:148px;
   }
 
   .join-hero h1{

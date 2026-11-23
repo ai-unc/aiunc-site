@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block body_class %}doc{% endblock %}
+{% block content %}
+
+<article class="doc-page">
+  <p class="doc-back"><a href="/projects#fall-2026">Fall 2026</a></p>
+  <p class="section-kicker">{{ project.kicker }}</p>
+  <h1>{{ project.name }}</h1>
+  <p class="doc-lead">{{ project.lead }}</p>
+  <div class="doc-meta">
+    <p class="doc-who">{{ project.who }}</p>
+    {% if project.repo %}
+    <a class="doc-repo" href="{{ project.repo }}" target="_blank" rel="noopener">{{ project.repo_label }}</a>
+    {% endif %}
+  </div>
+
+  {% include project.body %}
+</article>
+
+<script>
+const faders = document.querySelectorAll('.fade-in');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting){
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.15 });
+faders.forEach(el => observer.observe(el));
+</script>
+
+{% endblock %}

@@ -1,0 +1,51 @@
+<nav class="doc-toc" aria-label="On this page">
+  <a href="#goal">What the agents are for</a>
+  <a href="#data">The recordings</a>
+  <a href="#loop">The loop</a>
+  <a href="#compute">The machines</a>
+</nav>
+
+<h2 id="goal">What the agents are for</h2>
+<p>
+  The team set out to build Minecraft agents that can build, survive, and
+  fight, using a large public corpus of human play rather than a ladder of
+  hand-written tasks. Aaron Wang and Kevin Peng led it. The same pair led
+  the economy project, and the two teams were assigned the same machines.
+</p>
+
+<h2 id="data">The recordings</h2>
+<p>
+  Training starts from packet-level gameplay recordings. A packet log is
+  closer to what the server and the client actually exchanged than a video
+  of the screen, and it is closer to a policy than a screenshot is. From
+  those packets the pipeline has to derive renders, compact state, and any
+  secondary features a model can be trained on. The first weeks were for
+  that format, for the representations, and for choosing which model family
+  fits building, which fits survival, and which fits combat.
+</p>
+
+<h2 id="loop">The loop</h2>
+<p>
+  Workers store, re-encode, and extract the recordings so a training job can
+  read them without each experiment parsing packets itself. Models are
+  trained, then scored in a live game, and the scores decide the next run.
+  The evaluation side is the part that needed its own servers: a Minecraft
+  instance per trial, hardware sized for that, and a queue so a new
+  architecture can be dropped in without rebuilding the whole path.
+</p>
+<p>
+  The interest-meeting brief named a vision-language action model as the
+  family under consideration, with access to a very large Minecraft dataset.
+  The project-selection meeting left the final architecture open on purpose.
+  Several model types were expected to run, and the comparison among them is
+  the result, rather than a single network chosen in September.
+</p>
+
+<h2 id="compute">The machines</h2>
+<p>
+  This team and the economy team were told they would share a pool of about
+  1600 CPU cores and 6.5 TB of memory. That pool is what makes the
+  recording workers and the evaluation servers practical. A model that only
+  trains offline, and is never put back into a running game, does not answer
+  the question the project asked.
+</p>

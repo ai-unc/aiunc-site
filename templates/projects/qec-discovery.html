@@ -1,0 +1,281 @@
+<nav class="doc-toc" aria-label="On this page">
+  <a href="#check">The wired check</a>
+  <a href="#install">Install</a>
+  <a href="#conventions">Conventions</a>
+  <a href="#packages">Packages</a>
+  <a href="#qec-py">qec.py</a>
+  <a href="#open">Still open</a>
+</nav>
+
+<h2 id="check">The wired check</h2>
+<p>
+  The source is <a target="_blank" rel="noopener" href="https://github.com/ai-unc/qec">ai-unc/qec</a>.
+  The concrete check already in that repository is the 3-qubit bit-flip
+  repetition code. Three physical qubits protect one logical qubit.
+  Independent bit-flip noise is set at <code>p = 0.05</code>, and the logical
+  error rate is <code>0.00725</code>, or 0.725 percent. That target is
+  <code>3 p² (1 − p) + p³</code>, the chance of two or three bit flips.
+</p>
+<p>
+  <code>runs/</code> and <code>results/</code> are gitignored output.
+</p>
+
+<h2 id="install">Install</h2>
+<p>
+  Python is 3.10 or newer. <code>numpy</code> is required. <code>stim</code>,
+  <code>jax</code>, <code>flax</code>, and <code>optax</code> are optional
+  extras, and only some paths import them.
+</p>
+<pre><code>pip install -e ".[stim,sampling,train,model,dev]"</code></pre>
+<pre><code>PYTHONPATH=src python -m unittest discover -s tests -v
+PYTHONPATH=src python3 -m unittest discover -s src/qec_discovery/transformer/tests -v</code></pre>
+<p>
+  <code>python scripts/demo_pipeline.py</code> walks the reference circuit.
+  <code>python scripts/discover.py</code> runs the separate <code>[[3,1]]</code>
+  baseline and writes <code>results/baseline.csv</code>. It needs Stim.
+  The search command line is <code>python -m qec_discovery.search</code>, with
+  <code>sample</code>, <code>search</code>, and <code>benchmark</code>.
+</p>
+
+<h2 id="conventions">Conventions</h2>
+<p>
+  Ancillas come first. Of <code>n</code> qubits, wires <code>0 .. n−k−1</code>
+  start in <code>|0⟩</code> and carry the checks <code>+Z</code>. The last
+  <code>k</code> wires hold the logical data. A circuit is an encoder
+  <code>U</code>. Each starting operator <code>P</code> is pushed through as
+  <code>P → U P U†</code>. That produces exactly <code>n−k</code> stabilizer
+  generators, plus one logical <code>X</code> and one logical <code>Z</code>
+  per data qubit. Using all <code>n</code> checks would describe one stabilizer
+  state, where this package is building an <code>[[n,k]]</code> code.
+</p>
+<p>
+  Pauli strings are signed, with qubit 0 on the left: <code>"+XIZ"</code>.
+  The sign is optional on input and always present on output. The binary form
+  used by the Pauli package is a length-<code>2n</code> vector
+  <code>[x | z]</code>: the <code>x</code> bit is 1 for <code>X</code> or
+  <code>Y</code>, and the <code>z</code> bit is 1 for <code>Z</code> or
+  <code>Y</code>. Signs are dropped.
+</p>
+<p>
+  Gates are only <code>H</code>, <code>S</code>, and <code>CNOT</code>. A CNOT
+  is <code>(control, target)</code>. The same circuit can appear as tuples
+  <code>("CNOT", 2, 0)</code>, as a <code>GateOp</code> or
+  <code>CircuitCandidate</code>, or as an integer row <code>[id, a, b]</code>
+  with ids <code>0=H</code>, <code>1=S</code>, <code>2=CNOT</code> and
+  <code>b=−1</code> for one-qubit gates.
+  <code>clifford/adapters.py</code> reads all three by duck typing and does
+  not import the search package. <code>ROW_CNOT_ORDER</code> is the single
+  place that decides integer-row CNOT operand order. A comment there says
+  that order was still open.
+</p>
+<p>
+  The reference encoder is <code>[("CNOT", 2, 0), ("CNOT", 2, 1)]</code>.
+  Qubit 2 is the data qubit. Copying it onto ancillas 0 and 1 produces the
+  checks <code>ZIZ</code> and <code>IZZ</code>, which protect the same way as
+  the textbook <code>ZZI</code> and <code>IZZ</code>.
+</p>
+
+<h2 id="packages">Packages</h2>
+
+<h3>Pauli arithmetic</h3>
+<p>
+  <a target="_blank" rel="noopener" href="https://github.com/ai-unc/qec/tree/main/src/qec_discovery/pauli"><code>src/qec_discovery/pauli/</code></a> is binary symplectic arithmetic.
+  <code>pauli_to_bin</code> converts a letter string.
+  <code>commutation_check</code> returns 0 for commute and 1 for anticommute.
+  <code>gen_ind</code> is meant to reject a set if any pair anticommutes or
+  any generator is a product of the others. <code>validate_code</code> is
+  <code>gen_ind</code>. <code>group_member(error, group)</code> appends the
+  error and returns true when the set stops being independent, which means
+  the error was already in the group. <code>group_member</code> re-parses a
+  Pauli string. The group must already be binary vectors.
+</p>
+<p>
+  <a target="_blank" rel="noopener" href="https://github.com/ai-unc/qec/blob/main/src/qec_discovery/pauli/gen_ind.py"><code>gen_ind.py</code></a> has a known bug. Its commutation loop is
+  <code>range(index + 1, m − 1)</code>, so the last generator is never
+  compared with the others. For two generators, no pair is checked at all.
+  The row reduction used for independence is also nonstandard.
+  <code>tests/test_pauli.py</code> only checks a few commuting independent
+  sets, including <code>ZZI</code> and <code>IZZ</code>, so those tests pass.
+  <code>search/baseline.py</code> does not trust <code>validate_code</code>.
+  It recomputes GF(2) rank and commutation itself. Root <code>qec.py</code>
+  still calls <code>validate_code</code>, so it can accept a two-generator
+  set that anticommutes.
+</p>
+
+<h3>Clifford conjugation</h3>
+<p>
+  <a target="_blank" rel="noopener" href="https://github.com/ai-unc/qec/tree/main/src/qec_discovery/clifford"><code>src/qec_discovery/clifford/</code></a> conjugates Paulis through gates.
+  <code>pauli_gates.py</code> is the in-house lookup table for
+  <code>H</code>, <code>S</code>, and <code>CNOT</code>, including signs.
+  <code>pauli_gates_stim.py</code> is the same interface implemented with Stim.
+  <code>CNOT</code> becomes Stim <code>CX</code>. That file is a cross-check,
+  and it is not the default. <code>simulate.py</code> uses the in-house table.
+  <code>simulate_circuit</code> returns the <code>n−k</code> signed checks,
+  <code>logical_operators</code> returns the logical <code>X</code> and
+  <code>Z</code> lists, and <code>encode</code> returns all three. Bad
+  circuits raise <code>ValueError</code>.
+</p>
+<p>
+  <code>adapters.py</code> converts circuits into internal tuples, drops signs
+  with <code>unsigned</code>, and builds the <code>[x | z]</code> arrays with
+  <code>to_binary</code>. Signs must be stripped before syndrome calculation.
+  <code>calculate_syndrome</code> compares raw characters, so a leading
+  <code>+</code> shifts every letter.
+</p>
+
+<h3>Noise</h3>
+<p>
+  <a target="_blank" rel="noopener" href="https://github.com/ai-unc/qec/tree/main/src/qec_discovery/noise"><code>src/qec_discovery/noise/</code></a> scores errors. <code>models.py</code>
+  defines independent per-qubit noise. Bit-flip is <code>I: 1−p, X: p</code>.
+  Phase-flip is <code>I: 1−p, Z: p</code>. Depolarizing is
+  <code>I: 1−p</code> and <code>X, Y, Z: p/3</code> each.
+  <code>error_probability</code> multiplies those.
+  <code>enumerate_pauli.py</code> lists all <code>4**n</code> Pauli strings
+  with NumPy. <code>syndrome.py</code> returns a list of 0 and 1, one bit per
+  check, where 1 means that check anticommutes with the error. It does not
+  use the binary symplectic product. It counts positions where both letters
+  are non-identity and differ.
+</p>
+<p>
+  <code>decoder.py</code> builds a lookup table from syndrome to the single
+  most likely Pauli, keeping the first error on a probability tie, and
+  <code>decode</code> looks a syndrome up. <code>error_sampler.py</code>
+  samples one error with JAX and is not used by either search. Importing
+  <code>qec_discovery.noise</code> does not import JAX. The package docstring
+  that says syndrome and decoder load the sampler is stale.
+</p>
+
+<h3>Attention</h3>
+<p>
+  <a target="_blank" rel="noopener" href="https://github.com/ai-unc/qec/blob/main/src/qec_discovery/model/attention.py"><code>src/qec_discovery/model/attention.py</code></a> is a Flax module. The class
+  is named <code>MultiHeadLatentAttention</code>, and the forward pass is
+  ordinary multi-head attention. <code>q_latent_dim</code> and
+  <code>kv_latent_dim</code> are stored and never used. Nothing in the
+  searches calls it.
+</p>
+
+<h3>Search</h3>
+<p>
+  <a target="_blank" rel="noopener" href="https://github.com/ai-unc/qec/tree/main/src/qec_discovery/search"><code>src/qec_discovery/search/</code></a> contains two unrelated stacks.
+</p>
+<p>
+  The formal Pair 4 stack is <code>models.py</code>, <code>operators.py</code>,
+  <code>evaluation.py</code>, <code>search.py</code>, <code>benchmark.py</code>,
+  <code>export.py</code>, and <code>__main__.py</code>. A candidate is an
+  immutable <code>CircuitCandidate</code>: <code>n_qubits</code>,
+  <code>k_logical</code>, and a tuple of <code>GateOp</code> records.
+  Generation draws a length uniformly from <code>0</code> through
+  <code>max_length</code> (default <code>8*n</code>), then draws
+  <code>H</code>, <code>S</code>, or <code>CNOT</code> with equal type
+  probability, which is not equal probability over every instruction.
+  Mutation is one of replace, insert, or delete. Empty circuits can only
+  grow. Circuits at the cap can only replace or delete.
+</p>
+<p>
+  <code>random_search</code> draws independent candidates.
+  <code>one_plus_one_search</code> keeps one parent and accepts a strictly
+  better child, or an exactly tied child with probability <code>1/2</code>.
+  Ranking is lexicographic: primary score, then fewer CNOTs, then fewer gates.
+  The budget counts every evaluator call. There is no cache. The archive
+  keeps the ten best distinct gate sequences, which is not the same as ten
+  equivalent codes. Seeds split into <code>initial</code>,
+  <code>proposals</code>, <code>mutation</code>, and <code>acceptance</code>
+  streams via SHA-256 of <code>pair4:v1:&lt;seed&gt;:&lt;label&gt;</code>.
+</p>
+<p>
+  The bundled evaluator is synthetic: negative Levenshtein distance to a
+  fixed six-gate sequence. It has no quantum meaning. A real evaluator must
+  expose <code>objective</code> and
+  <code>evaluate(candidate) -&gt; EvaluationResult</code> and be loaded as
+  <code>module:factory</code>. There is no fallback to the demo. Runs write
+  <code>manifest.json</code>, <code>history.jsonl</code>,
+  <code>summary.json</code>, and <code>invocation.json</code> under
+  <code>runs/</code>. Benchmarks add per-seed folders,
+  <code>best_so_far.csv</code>, and <code>report.html</code>.
+</p>
+<p>
+  This stack never calls Clifford simulation, Pauli validation, or the noise
+  code. <code>docs/search.md</code> and <code>docs/search-explanation.md</code>
+  describe this stack only. They are accurate for it, and they are a stale
+  description of the whole repository.
+  <code>examples/depolarizing.json</code> is a proposed experiment request.
+  It asks for harmful-undetected probability, depolarizing <code>p=0.01</code>,
+  post-encoding data noise, ideal syndromes, exact enumeration, first
+  <code>(n,k)=(4,2)</code> and then <code>(5,1)</code>. The factory name
+  <code>team_evaluator:make</code> does not exist. That documented metric is
+  decoder-independent. It sums <code>p(E)</code> over Paulis that commute with
+  every check and are outside the stabilizer group. It is a different number
+  from the logical failure rate computed by the scripts below.
+</p>
+<p>
+  The small helpers <code>random_circuits.py</code> and
+  <code>mutations.py</code> build and edit plain gate lists. Root
+  <code>qec.py</code> uses <code>random_gate</code> from there. They are not
+  the Pair 4 operators.
+</p>
+<p>
+  <a target="_blank" rel="noopener" href="https://github.com/ai-unc/qec/blob/main/src/qec_discovery/search/baseline.py"><code>search/baseline.py</code></a> is a separate <code>[[3,1]]</code> search.
+  It seeds checks <code>ZII</code> and <code>IZI</code>, conjugates them with
+  the Stim gate functions, validates with its own rank and commutation code,
+  deduplicates by the full stabilizer span, and scores with a coset-aware
+  maximum-likelihood decoder. For each syndrome it groups probability by
+  stabilizer coset and assumes the decoder can save only the most likely
+  coset. It checks that <code>ZZI</code> and <code>IZZ</code> score
+  <code>0.00725</code> before searching.
+</p>
+
+<h2 id="qec-py">What qec.py does</h2>
+<p>
+  Root <a target="_blank" rel="noopener" href="https://github.com/ai-unc/qec/blob/main/qec.py"><code>qec.py</code></a> is a teaching script, and it is not the package
+  entry point. It does not use the Pair 4 search or the baseline scorer. It
+  simulates the reference circuit with <code>simulate_circuit</code>, strips
+  signs, and checks validity with <code>validate_code</code>. It then
+  enumerates all 64 Paulis, builds the single-error lookup decoder, multiplies
+  error by correction with <code>pauli_product</code> (phase dropped), and
+  counts a failure when the leftover is outside the stabilizer group via
+  <code>group_member</code>.
+</p>
+<p>
+  It prints syndromes for <code>XII</code>, <code>IXI</code>, and
+  <code>IIX</code>, scores bit-flip and phase-flip noise, and aborts if the
+  bit-flip rate is not <code>0.00725</code>. Phase-flip is expected to be
+  worse than 5 percent, because these checks catch <code>X</code> and a single
+  <code>Z</code> can still be logical, so the distance is 1. It then draws
+  1000 depth-12 circuits with seed 42, drops invalid and duplicate check
+  lists, ranks by that logical error rate, and expects the reference checks
+  to appear.
+</p>
+<p>
+  Its decoder can disagree with <code>baseline.py</code> on other codes,
+  because it picks one Pauli per syndrome and breaks ties by enumeration
+  order. On this repetition code both scorers hit <code>0.00725</code>.
+</p>
+<p>
+  <code>python scripts/demo_pipeline.py</code> is a shorter walk of the same
+  reference circuit through <code>encode</code>, unsigned syndromes, and a
+  check that <code>to_binary</code> matches <code>pauli_to_bin</code>.
+</p>
+
+<h2 id="open">Still open</h2>
+<p>
+  There is no <code>Evaluator</code> that connects a
+  <code>CircuitCandidate</code> to Clifford simulation and a noise score, so
+  the Pair 4 benchmark cannot yet run a scientific objective. There are no
+  tests for Clifford conjugation, syndromes, decoding, <code>qec.py</code>, or
+  <code>baseline.py</code>. Populations, crossover, code-equivalence
+  simplification inside Pair 4, hardware connectivity, and sampled scoring
+  are still deferred.
+</p>
+<p>
+  A separate Pair 5 package, <a target="_blank" rel="noopener" href="https://github.com/ai-unc/qec/tree/main/src/qec_discovery/transformer"><code>qec_discovery/transformer</code></a>, is in
+  the repository. It is a JAX and Flax decoder-only model that can emit
+  Clifford gate sequences and score unsigned stabilizer generators through
+  <code>evaluate_candidate_generators</code>. On <code>ZZI</code> and
+  <code>IZZ</code> that bridge returns a valid code and a logical error rate
+  near <code>0.00725</code>. <code>training.py</code> is a synthetic MLP
+  sandbox: fake regression data, Optax Adam, 200 steps. It does not train the
+  transformer. Pauli-token training waits on the stabilizer tokenizer, and
+  logical error rate is not used as a differentiable loss.
+</p>
+<pre><code>PYTHONPATH=src python3 -m qec_discovery.transformer.evaluate_generated --seed 0
+PYTHONPATH=src python3 -m qec_discovery.transformer.training</code></pre>

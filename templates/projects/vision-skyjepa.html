@@ -1,0 +1,178 @@
+<nav class="doc-toc" aria-label="On this page">
+  <a href="#pieces">Two pieces</a>
+  <a href="#model">The model</a>
+  <a href="#flight">The flight stack</a>
+  <a href="#run">How to run it</a>
+  <a href="#open">Still open</a>
+</nav>
+
+<h2 id="pieces">Two pieces</h2>
+<p>
+  The source is <a target="_blank" rel="noopener" href="https://github.com/ai-unc/JEPA-drone">ai-unc/JEPA-drone</a>,
+  package <code>skyjepa</code> 0.1.0. It is a PyTorch world model aimed at a
+  quadrotor, plus the ProjectAirSim client that produces the flights the
+  model trains on. The goal for the semester was to take SkyJEPA, which
+  predicts future latent states from estimated quadrotor state, and move it
+  toward onboard vision. R.A.M. Engineering is the hardware partner. The
+  software in that repository is the simulation, the logs, and the model.
+</p>
+<p>
+  Python is 3.11 or newer. From the repository root, <code>uv sync</code>
+  installs the lockfile. The declared dependencies are NumPy, PyTorch,
+  Matplotlib, pandas, SciPy, json5, and <code>projectairsim==1.0.2</code>.
+  The AirSim server itself is a separate Unreal download. The client talks to
+  a Blocks environment that has to be running first.
+</p>
+
+<h2 id="model">The model</h2>
+<p>
+  Shared defaults live in <a target="_blank" rel="noopener" href="https://github.com/ai-unc/JEPA-drone/blob/main/skyjepa/config.py"><code>skyjepa/config.py</code></a>. State is 18
+  numbers: position, velocity, the nine entries of the rotation matrix, and
+  angular velocity. Action is four rotor forces, in newtons. The latent size
+  is 24. History <code>H</code> is 10 steps and the horizon <code>T</code> is
+  10 steps, at <code>dt = 0.05</code> seconds. Training defaults are batch
+  size 32, learning rate <code>1e-3</code>, 10 epochs, CPU, and VICReg weights
+  25, 25, and 1.
+</p>
+<p>
+  Logs are recorded at 100 Hz. The loader keeps every fifth row and averages
+  the four motor thrusts across those rows, which is how a 100 Hz CSV becomes
+  a 20 Hz training series.
+</p>
+
+<h3>What the training loop actually calls</h3>
+<p>
+  <a target="_blank" rel="noopener" href="https://github.com/ai-unc/JEPA-drone/blob/main/skyjepa/train.py"><code>skyjepa/train.py</code></a>
+  loads every CSV in
+  <code>drone/data_sequences/rnd_sky_training</code>, cuts windows, and trains
+  two temporal convolutional encoders plus a GRU predictor.
+  <code>StateHistoryEncoder</code> maps <code>(batch, H, 18)</code> through
+  channels 8, 8, 16, pools, and projects to the latent.
+  <code>ActionHistoryEncoder</code> does the same from 4 channels through
+  4, 4, 8. <code>LatentPredictor</code> is a <code>GRUCell</code>: the action
+  latent is the input, the state latent is the hidden state, and the hidden
+  size is 24. It rolls that step out across the horizon.
+</p>
+<p>
+  The loss in <a target="_blank" rel="noopener" href="https://github.com/ai-unc/JEPA-drone/blob/main/skyjepa/losses.py"><code>skyjepa/losses.py</code></a> is VICReg: invariance, variance, and
+  covariance, plus checks for dimensional collapse and rank collapse.
+  A checkpoint is written to <code>artifacts/jepa.pt</code>.
+  <code>python -m skyjepa.train baseline</code> trains
+  <code>DirectStatePredictor</code>, one MLP that maps recent state and action
+  history to the next physical state and rolls that out, so the two models
+  can be compared on the same windows. The baseline run also writes
+  <code>artifacts/prediction_error_vs_horizon.png</code>.
+</p>
+<p>
+  <a target="_blank" rel="noopener" href="https://github.com/ai-unc/JEPA-drone/blob/main/skyjepa/train_prober.py"><code>skyjepa/train_prober.py</code></a> is the second stage. It loads a
+  frozen <code>artifacts/jepa.pt</code>, rolls the latent predictor forward
+  under <code>torch.no_grad()</code>, and trains <a target="_blank" rel="noopener" href="https://github.com/ai-unc/JEPA-drone/blob/main/skyjepa/models/physics_prober.py"><code>PhysicsProber</code></a>
+  to turn those latents into physical states. The prober’s MLP emits a
+  3-vector translational residual and a <code>3×4</code> angular map. A
+  differentiable integrator then steps position, velocity, rotation, and
+  body rates. The world frame is NED, so gravity is <code>+g</code> on world
+  z. Rotor thrust points along <code>−R[:, :, 2]</code>. Mass is fixed at
+  1.22 kg. The randomized per-flight mass from the simulator is not used.
+  The last linear layer is initialized at zero, so training starts from
+  nominal physics and only learns corrections. The loss scales each state
+  dimension by the standard deviation of its one-step change. The default
+  holdout is 20 percent of trajectories, and the weights go to
+  <code>artifacts/prober.pt</code>.
+</p>
+
+<h3>Encoders that are in the tree, and not in that loop</h3>
+<p>
+  <a target="_blank" rel="noopener" href="https://github.com/ai-unc/JEPA-drone/blob/main/skyjepa/models/encoders.py"><code>skyjepa/models/encoders.py</code></a>
+  holds the extra encoders. <code>ProprioceptiveEncoder</code> rewrites position relative to the latest
+  position, runs an MLP with GELU, then a GRU, and projects the final hidden
+  state. Its own default latent size is 32.
+</p>
+<p>
+  <code>ImageEncoder</code> is marked for AirSim, and the docstring says it
+  is not for real-world testing. It expects a <code>64×64</code> depth image
+  and a <code>64×64</code> segmentation map. Segmentation is one-hot across
+  eight classes: unknown, wall, floor, ceiling, door, window, furniture,
+  obstacle. A small CNN maps the stacked tensor to a latent of size 32.
+</p>
+<p>
+  <code>TextEncoder</code> loads <code>Qwen/Qwen3-0.6B</code> through
+  Hugging Face <code>transformers</code> and freezes it. A command is parsed
+  into JSON with an intent, an object, an optional <code>[x, y, z]</code>
+  target, and a preference of nearest, farthest, or none. Intents are
+  <code>move_relative</code>, <code>move_absolute</code>,
+  <code>exit_room</code>, <code>hover</code>, <code>land</code>,
+  <code>explore</code>, <code>approach_object</code>, and <code>other</code>.
+  Relative coordinates are X forward, Y right, Z down. Absolute coordinates
+  are the AirSim NED frame. The structured goal is 23 numbers. A mean-pooled
+  hidden state is concatenated onto it. <code>transformers</code> is not in
+  the core <code>pyproject.toml</code> dependency list, so this class does
+  not import in the base environment.
+</p>
+<p>
+  <code>MultimodalEncoder</code> concatenates an image latent, a
+  proprioceptive latent, and a state vector, then maps them with an MLP to
+  128 dimensions. <code>train.py</code> does not call it. The dynamics model
+  that actually trains is still state history, action history, and the GRU.
+</p>
+
+<h2 id="flight">The flight stack</h2>
+<p>
+  <a target="_blank" rel="noopener" href="https://github.com/ai-unc/JEPA-drone/tree/main/drone"><code>drone/</code></a> is the ProjectAirSim client. The simulator clock is
+  steppable, with 1 ms steps, and the controller runs at 100 Hz, so lag in
+  the Unreal window does not change the logged dynamics. Each logged row is
+  23 columns: time, four thrusts, position, velocity, the rotation matrix,
+  and angular velocity.
+</p>
+<p>
+  A flight can randomize six simulator settings: mass, arm length, thrust
+  coefficient, torque coefficient, motor time constant, and drag. Controllers
+  stack. A physics-based autotuner sets rate-controller gains from the
+  simulation config. Attitude, velocity, and position controllers sit on top
+  of that, and they are not retuned per config because the rate loop already
+  absorbed it. Upside-down flight is rejected. The validation script throws
+  out logs with numerical blowups or tilt past 60 degrees, and it can skip
+  files it has already checked.
+</p>
+<p>
+  The documented log sets are 200 random-thrust flights on nominal physics
+  (<code>rnd_sky_training</code>), 200 random-thrust flights with a new
+  physics draw in each file (<code>rnd_configs_rnd_action_training</code>,
+  some of which blow up), 28 manual gamepad flights with random physics, and
+  2 manual flights on the default drone. <code>waypoint_flight.py</code>
+  flies a position controller between waypoints for autonomous collection.
+  <code>gamepad_flight.py</code> maps a USB controller through PID loops.
+  <code>custom_flight.py</code> replays a CSV.
+</p>
+<p>
+  <a target="_blank" rel="noopener" href="https://github.com/ai-unc/JEPA-drone/blob/main/drone/simulations/obstacle_course.py"><code>drone/simulations/obstacle_course.py</code></a> places cubes, spheres,
+  cylinders, and a cone goal on a flat map, in meters, NED, with roll, pitch,
+  and yaw in degrees. After a flight it can write that layout into the CSV
+  comment header so a later run can rebuild the same course. The pandas
+  reader ignores lines that start with <code>#</code>.
+</p>
+
+<h2 id="run">How to run it</h2>
+<pre><code>uv sync
+python -m skyjepa.train jepa
+python -m skyjepa.train baseline
+python -m skyjepa.train_prober</code></pre>
+<p>
+  The prober needs <code>artifacts/jepa.pt</code> from the first command.
+  <code>docs/tensor_shapes.md</code> is called out in the repository README
+  as likely out of date. <code>setup.md</code> still tells you to run
+  <code>python -m skyjepa.train_jepa</code>. That module name is not the
+  training entry point. The entry point is <code>skyjepa.train</code>.
+</p>
+<p>
+  Tests that are in the tree are <code>tests/test_physics_prober.py</code>
+  and <code>tests/test_validate_input_data.py</code>.
+</p>
+
+<h2 id="open">Still open</h2>
+<p>
+  The repository README still marks both <code>skyjepa/</code> and
+  <code>drone/</code> as work in progress. The trained dynamics model does
+  not yet take the image encoder, the text encoder, or the multimodal
+  encoder as input. Embedded deployment on a Radxa Zero 2 Pro, which was the
+  hardware step with R.A.M. Engineering, is outside this repository.
+</p>

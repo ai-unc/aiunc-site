@@ -4,205 +4,132 @@
 <section class="projects-hero">
   <div class="projects-hero-inner">
     <h1>Projects</h1>
-    <p>Technical AI research and applied machine learning initiatives at Carolina.</p>
-    <nav class="projects-jump" aria-label="Project terms">
-      <a href="#fall-2026">Fall 2026</a>
-      <span class="join-dot">·</span>
-      <a href="#spring-2026">Spring 2026 Archive</a>
-    </nav>
   </div>
 </section>
 
-<!-- FALL 2026: replace each entry's title, lead, description, and requirements as the roster is confirmed. Duplicate a .roster-entry to add a sixth or seventh team. -->
-<section id="fall-2026" class="roster-section">
-  <div class="roster-header fade-in">
-    <p class="section-kicker">Current term</p>
+<section id="fall-2026" class="term-section">
+  <div class="roster-header">
     <h2>Fall 2026</h2>
-    <p>
-      At least five project teams will run this semester. Titles, leads, and
-      technical requirements will be posted here as they are confirmed.
-      Additional teams may still join the roster before applications open.
-    </p>
   </div>
 
-  <div class="roster-spine">
+  <div class="fall-grid">
 
-    <article class="roster-entry fade-in">
-      <div class="roster-content">
-        <span class="roster-num" aria-hidden="true">01</span>
-        <p class="roster-kicker">Team 01 · Pending</p>
-        <h3>Title forthcoming</h3>
-        <p class="roster-lead">Lead to be announced</p>
-        <p>A description of this team's research and engineering work will appear here once the project is confirmed.</p>
-        <p class="roster-meta">Requirements forthcoming</p>
-      </div>
-      <div class="roster-node" aria-hidden="true"></div>
-    </article>
+    <a class="fall-card" href="/projects/vision-skyjepa">
+      <h3>Vision-Based SkyJEPA</h3>
+      <p>
+        A latent world model for a quadrotor. ProjectAirSim logs the flights.
+        Temporal encoders and a GRU predict the next latent state, and a
+        physics prober turns that state back into position, attitude, and rates.
+      </p>
+    </a>
 
-    <article class="roster-entry fade-in">
-      <div class="roster-content">
-        <span class="roster-num" aria-hidden="true">02</span>
-        <p class="roster-kicker">Team 02 · Pending</p>
-        <h3>Title forthcoming</h3>
-        <p class="roster-lead">Lead to be announced</p>
-        <p>A description of this team's research and engineering work will appear here once the project is confirmed.</p>
-        <p class="roster-meta">Requirements forthcoming</p>
-      </div>
-      <div class="roster-node" aria-hidden="true"></div>
-    </article>
+    <a class="fall-card" href="/projects/fly-connectome">
+      <h3>Fly Connectome Processor</h3>
+      <p>
+        Leaky integrate-and-fire neurons wired from the MaleCNS connectome.
+        Training learns only the settings the map leaves out, then the circuit
+        is shrunk to the neurons one behavior still needs.
+      </p>
+    </a>
 
-    <article class="roster-entry fade-in">
-      <div class="roster-content">
-        <span class="roster-num" aria-hidden="true">03</span>
-        <p class="roster-kicker">Team 03 · Pending</p>
-        <h3>Title forthcoming</h3>
-        <p class="roster-lead">Lead to be announced</p>
-        <p>A description of this team's research and engineering work will appear here once the project is confirmed.</p>
-        <p class="roster-meta">Requirements forthcoming</p>
-      </div>
-      <div class="roster-node" aria-hidden="true"></div>
-    </article>
+    <a class="fall-card" href="/projects/qec-discovery">
+      <h3>Quantum error correction</h3>
+      <p>
+        <code>qec-discovery</code> 0.1.0 searches small Clifford encoders and
+        scores the stabilizer codes they define. The wired check is the 3-qubit
+        bit-flip code: logical error rate 0.00725 at p = 0.05.
+      </p>
+    </a>
 
-    <article class="roster-entry fade-in">
-      <div class="roster-content">
-        <span class="roster-num" aria-hidden="true">04</span>
-        <p class="roster-kicker">Team 04 · Pending</p>
-        <h3>Title forthcoming</h3>
-        <p class="roster-lead">Lead to be announced</p>
-        <p>A description of this team's research and engineering work will appear here once the project is confirmed.</p>
-        <p class="roster-meta">Requirements forthcoming</p>
-      </div>
-      <div class="roster-node" aria-hidden="true"></div>
-    </article>
+    <a class="fall-card" href="/projects/minecraft-agents">
+      <h3>Autonomous Minecraft agents</h3>
+      <p>
+        Agents for building, survival, and combat, trained from recorded
+        gameplay. The work is the recording format, the workers that turn
+        packets into model inputs, and the evaluation servers.
+      </p>
+    </a>
 
-    <article class="roster-entry fade-in">
-      <div class="roster-content">
-        <span class="roster-num" aria-hidden="true">05</span>
-        <p class="roster-kicker">Team 05 · Pending</p>
-        <h3>Title forthcoming</h3>
-        <p class="roster-lead">Lead to be announced</p>
-        <p>A description of this team's research and engineering work will appear here once the project is confirmed.</p>
-        <p class="roster-meta">Requirements forthcoming</p>
-      </div>
-      <div class="roster-node" aria-hidden="true"></div>
-    </article>
+    <a class="fall-card" href="/projects/infinite-policy">
+      <h3>Infinite policy-based reinforcement learning</h3>
+      <p>
+        An economy in which every timestep costs an agent currency, so it has
+        to trade and bet on program outcomes to keep going after a fixed list
+        of tasks runs out.
+      </p>
+    </a>
 
   </div>
-
-  <p class="roster-footnote fade-in">
-    Two further teams may be announced before membership applications open on
-    <a href="/join">Monday, August 24, 2026</a>.
-  </p>
 </section>
 
 <section id="spring-2026" class="projects-archive">
-  <div class="archive-header fade-in">
-    <p class="section-kicker">Past term</p>
+  <div class="archive-header">
     <h2>Spring 2026</h2>
-    <p>Completed technical projects from the previous semester.</p>
   </div>
 
   <div class="projects-grid">
 
-    <div class="project-card fade-in">
+    <div class="project-card">
       <h3>Benchmarking Project</h3>
-      <p class="lead">Lead: Obed Pasha</p>
       <p>Automatically flagging corrupt or mis-entered data across databases. Extension of last year’s work.</p>
-      <p class="meta">Python or R required</p>
     </div>
 
-    <div class="project-card fade-in">
+    <div class="project-card">
       <h3>Deep Learning for N-of-1 Studies</h3>
-      <p class="lead">Lead: Dr. Bazzano</p>
       <p>Aggregating N-of-1 experimental designs using machine learning and deep learning to model individualized treatment effects.</p>
-      <p class="meta">Python + ML familiarity</p>
     </div>
 
-    <div class="project-card fade-in">
+    <div class="project-card">
       <h3>Public-Facing AI Agent for Public Health</h3>
-      <p class="lead">Lead: Dr. Bazzano</p>
       <p>Building an AI agent translating a scoping review of AI in public health into an interactive, accessible system.</p>
-      <p class="meta">Python + ML familiarity</p>
     </div>
 
-    <div class="project-card fade-in">
+    <div class="project-card">
       <h3>AI Support Tool for Women’s Well-Being</h3>
-      <p class="lead">Lead: Dr. Bazzano</p>
       <p>Designing a privacy-conscious AI prototype supporting women balancing work, caregiving, and health.</p>
-      <p class="meta">Python + ML familiarity</p>
     </div>
 
-    <div class="project-card fade-in">
+    <div class="project-card">
       <h3>Health Misinformation Detection</h3>
-      <p class="lead">Lead: Dr. Bazzano</p>
       <p>Developing a multimodal misinformation detection system focused on maternal and child health.</p>
-      <p class="meta">Python + ML familiarity</p>
     </div>
 
-    <div class="project-card fade-in">
+    <div class="project-card">
       <h3>Project 1</h3>
-      <p class="lead">Lead: Dr. Sylvia</p>
-      <p>Coming soon</p>
-      <p class="meta">Python + ML familiarity + DevOps (AWS, Docker, etc)</p>
+      <p>Coming soon.</p>
     </div>
 
-    <div class="project-card fade-in">
+    <div class="project-card">
       <h3>Project 2</h3>
-      <p class="lead">Lead: Dr. Sylvia</p>
-      <p>Coming soon</p>
-      <p class="meta">Python + ML familiarity + DevOps (AWS, Docker, etc)</p>
+      <p>Coming soon.</p>
     </div>
 
-    <div class="project-card fade-in">
+    <div class="project-card">
       <h3>Preference Optimization (Recommender Systems / RLHF)</h3>
-      <p class="lead">Lead: Dr. Templin</p>
       <p>Build and evaluate models that learn user preferences from feedback (ratings, clicks, comparisons) to optimize rankings and recommendations. Work includes data cleaning, training preference/ranking models, metric-driven evaluation, and an end-of-semester demo/report.</p>
-      <p class="meta">Python + pandas/NumPy + scikit-learn/PyTorch (Git required)</p>
     </div>
 
-    <div class="project-card fade-in">
+    <div class="project-card">
       <h3>Operationalizing Neoliberalism (NLP)</h3>
-      <p class="lead">Lead: Dr. Sola</p>
       <p>Using NLP to classify how social scientists operationalize neoliberalism across published research.</p>
-      <p class="meta">Python + NLP (R helpful)</p>
     </div>
 
-    <div class="project-card fade-in">
+    <div class="project-card">
       <h3>Machine Learning for Quantum Error Correction</h3>
-      <p class="lead">Lead: Arsh Noman</p>
       <p>Using evolutionary algorithms and reinforcement learning to discover QEC codes and reimplement research-grade systems.</p>
-      <p class="meta">Python + Intro ML</p>
     </div>
 
-    <div class="project-card fade-in">
+    <div class="project-card">
       <h3>Registron 2.0</h3>
-      <p class="lead">Lead: Sam Bisaria</p>
       <p>AI-powered course recommendations, autonomous registration tools, and UI improvements integrating ConnectCarolina data.</p>
-      <p class="meta">JS + Python backend + LLM systems</p>
     </div>
 
-    <div class="project-card fade-in">
+    <div class="project-card">
       <h3>Sports Video Understanding and Analysis Tool</h3>
-      <p class="lead">Lead: Rohan Phadke</p>
       <p>Using video understanding models to caption and analyze sports videos. The end goal is to produce a full-stack application that can provide feedback on an athlete’s form as a virtual coach.</p>
-      <p class="meta">Python backend + Full stack development</p>
     </div>
 
   </div>
 </section>
-
-<script>
-const observer = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-    }
-  });
-}, { threshold: 0.12 });
-
-document.querySelectorAll('.fade-in').forEach(el => {
-  observer.observe(el);
-});
-</script>
 
 {% endblock %}

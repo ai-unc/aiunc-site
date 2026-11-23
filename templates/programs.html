@@ -1,105 +1,70 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 {% block content %}
 
-<section class="programs-wrapper">
+<section class="programs-page">
+  <h1>Programs</h1>
 
-  <div class="program-block competition">
-    <div class="program-header">
-      <h2><span class="accent-yellow">Competition Team</span></h2>
-      <p class="program-tagline">
-        High level competitive AI and machine learning engineering.
-      </p>
-    </div>
+  <article class="program" id="fellowship">
+    <h2>AI Safety Fellowship</h2>
+    <p>
+      This is the flagship program, run with
+      <a href="https://www.carolinaaialignment.com/">Carolina AI Alignment</a>.
+      For eight weeks, a small group reads and argues about how frontier AI
+      systems actually work, what could go badly if they keep improving, and
+      what people are trying to do about it. No technical background is
+      required.
+    </p>
+    <p>
+      Dinner is provided at each session. Speakers and other events run
+      through the semester. At the end, Carolina AI Alignment helps fellows
+      find a next step: research, an internship, or another program.
+    </p>
+    <p>The weeks cover six failure modes they take seriously:</p>
+    <ul>
+      <li>A system that starts pursuing a goal nobody assigned it.</li>
+      <li>A system capable enough that turning it off is no longer straightforward.</li>
+      <li>Biological misuse, including help designing a pathogen.</li>
+      <li>Cyberattacks that move faster than the people patching them.</li>
+      <li>A few labs or governments holding most of the capability.</li>
+      <li>A slower handoff, where jobs and institutions stop needing people.</li>
+    </ul>
+    <p class="program-links">
+      <a href="https://carolina.fillout.com/apply">Apply</a>
+      <a href="https://carolina.fillout.com/interest">Express interest</a>
+      <a href="https://www.carolinaaialignment.com/#fellowship">Fellowship</a>
+    </p>
+  </article>
 
-    <div class="program-cards">
+  <article class="program" id="competition">
+    <h2>Competition Team</h2>
+    <p>
+      A small team that enters public machine learning competitions and
+      benchmark tasks, the kind where someone else keeps the score. The work
+      is a full pipeline: clean the data, train something, look at where it
+      fails, and change it. People on the team are expected to be able to do
+      that without a weekly tutorial.
+    </p>
+    <p>
+      There is a weekly milestone and a review of what the model actually
+      did. If you want in, start on the
+      <a href="https://discord.gg/pywfbxPkXd">Discord</a>.
+    </p>
+  </article>
 
-      <div class="program-card">
-        <h3>External Domain Engagement</h3>
-        <p>
-          Members operate in public benchmark environments, Kaggle style
-          evaluations, and industry framed problem spaces where performance
-          is measurable and comparison is real.
-        </p>
-      </div>
-
-      <div class="program-card">
-        <h3>Build → Test → Iterate</h3>
-        <p>
-          Fast prototyping, structured experimentation, rigorous error
-          analysis, and disciplined iteration cycles define the workflow.
-          Output is expected, not hypothetical.
-        </p>
-      </div>
-
-      <div class="program-card">
-        <h3>Who It Is For</h3>
-        <p>
-          Students comfortable in small, focused teams with experience in
-          end to end ML pipelines, model evaluation, and independent
-          implementation.
-        </p>
-      </div>
-
-      <div class="program-card">
-        <h3>Commitment</h3>
-        <p>
-          Structured weekly milestones, technical review sessions, and
-          public competition targets.
-        </p>
-        <p class="cta-text">Join the Discord to join and learn more.</p>
-      </div>
-
-    </div>
-  </div>
-
-
-  <div class="program-block literature">
-    <div class="program-header">
-      <h2><span class="accent-purple">Literature Division</span></h2>
-      <p class="program-tagline">
-        AI examined as a civilizational, political, and philosophical force.
-      </p>
-    </div>
-
-    <div class="program-cards">
-
-      <div class="program-card">
-        <h3>Foundational Inquiry</h3>
-        <p>
-          What is intelligence. What can be formalized. Whether AI represents
-          tool use or a structural shift in how humans relate to meaning.
-        </p>
-      </div>
-
-      <div class="program-card">
-        <h3>Power and Governance</h3>
-        <p>
-          AI as instrument of legibility, surveillance, coordination, and
-          authority. Technical systems reorganizing political and economic
-          structures.
-        </p>
-      </div>
-
-      <div class="program-card">
-        <h3>Labor and Transformation</h3>
-        <p>
-          Automation, productivity, platform capitalism, authorship,
-          geopolitics, and mythmaking in technological discourse.
-        </p>
-      </div>
-
-      <div class="program-card">
-        <h3>Who It Is For</h3>
-        <p>
-          Students comfortable with rigorous reading, sustained argument,
-          intellectual disagreement, and depth over speed.
-        </p>
-        <p class="cta-text">Join the Discord to join and learn more.</p>
-      </div>
-
-    </div>
-  </div>
-
+  <article class="program" id="literature">
+    <h2>Literature Division</h2>
+    <p>
+      A reading group for students who want to argue about AI as something
+      that changes work, authorship, and political power, not only as a
+      tool. The texts are long. Disagreement is the point. The pace is slow
+      on purpose.
+    </p>
+    <p>
+      Writers and engineers are both welcome. The
+      <a href="https://discord.gg/pywfbxPkXd">Discord</a>
+      is where the next reading gets posted.
+    </p>
+  </article>
 </section>
 
 {% endblock %}
